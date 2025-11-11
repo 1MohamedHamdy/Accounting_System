@@ -180,7 +180,8 @@ class Product(TimeStampedModel):
 
         img = qr.make_image(fill_color="black", back_color="white")
         buffer = BytesIO()
-        img.save(buffer)
+        img.save(buffer, format='PNG')
+        buffer.seek(0)
         filename = f'qr_code_{self.code}.png'
         self.qr_code.save(filename, File(buffer), save=False)
 

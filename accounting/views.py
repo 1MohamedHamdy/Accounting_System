@@ -22,7 +22,7 @@ import openpyxl
 from datetime import datetime, timedelta
 from django.db import transaction
 from django.core.paginator import Paginator
-from django.db.models import Q
+from django.db.models import Q, F
 
 
 class ClientViewSet(viewsets.ModelViewSet):
