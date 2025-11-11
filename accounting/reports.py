@@ -5,7 +5,7 @@ from datetime import date
 
 def generate_sales_report(start_date, end_date, client_id=None):
     invoices = Invoice.objects.filter(
-        invoice_type='sales',
+        invoice_type=Invoice.SALE,
         invoice_date__gte=start_date,
         invoice_date__lte=end_date
     ).order_by('invoice_date')
@@ -24,7 +24,7 @@ def generate_sales_report(start_date, end_date, client_id=None):
     for invoice in invoices:
         items = invoice.items.annotate(
             total=ExpressionWrapper(
-                F('quantity') * F('unit_price') + F('tax_amount') - F('discount'),
+                F('quantity') * F('price') + F('tax_amount') - F('discount'),
                 output_field=DecimalField(max_digits=12, decimal_places=2)
             )
         )
@@ -45,7 +45,7 @@ def generate_sales_report(start_date, end_date, client_id=None):
                 'product_id': item.product_id,
                 'product_name': item.product.name,
                 'quantity': item.quantity,
-                'unit_price': item.unit_price,
+                'unit_price': item.price,
                 'tax_amount': item.tax_amount,
                 'discount': item.discount,
                 'total': item.total
@@ -60,7 +60,7 @@ def generate_sales_report(start_date, end_date, client_id=None):
 
 def generate_purchases_report(start_date, end_date, supplier_id=None):
     invoices = Invoice.objects.filter(
-        invoice_type='purchase',
+        invoice_type=Invoice.PURCHASE,
         invoice_date__gte=start_date,
         invoice_date__lte=end_date
     ).order_by('invoice_date')
@@ -79,7 +79,7 @@ def generate_purchases_report(start_date, end_date, supplier_id=None):
     for invoice in invoices:
         items = invoice.items.annotate(
             total=ExpressionWrapper(
-                F('quantity') * F('unit_price') + F('tax_amount') - F('discount'),
+                F('quantity') * F('price') + F('tax_amount') - F('discount'),
                 output_field=DecimalField(max_digits=12, decimal_places=2)
             )
         )
@@ -100,7 +100,7 @@ def generate_purchases_report(start_date, end_date, supplier_id=None):
                 'product_id': item.product_id,
                 'product_name': item.product.name,
                 'quantity': item.quantity,
-                'unit_price': item.unit_price,
+                'unit_price': item.price,
                 'tax_amount': item.tax_amount,
                 'discount': item.discount,
                 'total': item.total
